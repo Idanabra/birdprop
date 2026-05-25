@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIRD Proposal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+:root{
+  --blue:#0a6ed1;--blue-dark:#1b4f8a;--blue-mid:#1a5fa8;--blue-light:#e8f1fb;
+  --white:#fff;--bg:#f5f6f8;--border:#d9dde7;--text:#32363a;--muted:#6a6d70;
+  --yellow:#fffde7;--row:#f7f9fc;
+}
+body{background:var(--bg);color:var(--text);font-size:13px;min-height:100vh}
+
+/* Topbar */
+.topbar{background:var(--blue-dark);color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px;height:48px;position:sticky;top:0;z-index:100}
+.topbar .bc{font-size:12px;color:rgba(255,255,255,.65)}
+.topbar-actions{margin-left:auto;display:flex;gap:8px}
+.topbar-actions button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 14px;border-radius:4px;font-size:12px;cursor:pointer}
+.topbar-actions button:hover{background:rgba(255,255,255,.25)}
+.topbar-actions .btn-save{background:var(--blue);border-color:var(--blue)}
+
+/* Page Header */
+.page-header{background:#fff;border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:0}
+
+/* Nav tabs */
+.section-nav{background:#fff;border-bottom:2px solid var(--border);padding:12px 28px;display:flex;align-items:center;gap:14px}
+.section-nav label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.section-nav-wrap{position:relative;flex:1;max-width:520px}
+.section-nav-wrap::after{content:'\25BE';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--blue-dark);font-size:14px;pointer-events:none}
+.section-select{width:100%;appearance:none;-webkit-appearance:none;border:2px solid var(--blue-dark);border-radius:6px;padding:9px 36px 9px 14px;font-size:13.5px;font-weight:600;color:var(--blue-dark);background:#fff;cursor:pointer;outline:none;transition:.15s}
+.section-select:focus{box-shadow:0 0 0 3px rgba(10,110,209,.15)}
+.section-select:hover{background:var(--blue-light)}
+.nav-arrow{background:var(--blue-dark);color:#fff;border:none;border-radius:5px;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.nav-arrow:hover{background:var(--blue)}
+.nav-arrow:disabled{background:var(--border);color:#aaa;cursor:default}
+.section-counter{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+/* Content */
+.content{max-width:1100px;margin:24px auto;padding:0 20px 60px}
+.section-card{background:#fff;border:1px solid var(--border);border-radius:6px;margin-bottom:20px;overflow:hidden}
+.section-header{background:var(--blue-dark);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.3px}
+.sec-num{background:rgba(255,255,255,.2);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.section-body{padding:20px}
+
+/* Fields */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field textarea,.field select{border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:13px;color:var(--text);outline:none;width:100%;background:#fff}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(10,110,209,.12)}
+.field textarea{resize:vertical;min-height:90px;line-height:1.5}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* Company grid */
+.co-grid{display:grid;grid-template-columns:220px 1fr 1fr;border:1px solid var(--border);border-radius:5px;overflow:hidden;margin-bottom:16px}
+.cg-cell{padding:9px 14px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);font-size:12.5px;display:flex;align-items:center}
+.cg-cell:last-child{border-right:none}
+.cg-cell:nth-last-child(-n+3){border-bottom:none}
+.cg-header{background:var(--blue-mid);color:#fff;font-weight:600;font-size:12px;justify-content:center;padding:10px 14px}
+.cg-label{background:var(--row);color:var(--muted);font-size:12px;font-weight:500}
+.cg-cell input,.cg-cell select{border:none;background:transparent;font-size:12.5px;color:var(--text);width:100%;outline:none}
+.cg-cell input:focus{background:var(--yellow);border-radius:3px;padding:2px 4px}
+
+/* Sig pad */
+.sig-pad-wrap{display:flex;flex-direction:column;gap:4px}
+.sig-canvas{border:1.5px dashed var(--border);border-radius:4px;background:#fafcff;cursor:crosshair;display:block;width:100%;touch-action:none}
+.sig-canvas.active{border-color:var(--blue);border-style:solid;background:#f0f6ff}
+.sig-pad-actions{display:flex;align-items:center;justify-content:space-between}
+.sig-hint{font-size:10.5px;color:var(--muted);font-style:italic}
+.sig-clear{background:none;border:1px solid var(--border);border-radius:3px;padding:2px 10px;font-size:11px;color:var(--muted);cursor:pointer}
+.sig-clear:hover{border-color:var(--blue);color:var(--blue)}
+
+/* Sig grid */
+.sig-grid{display:grid;grid-template-columns:180px 1fr 1fr;border:1px solid var(--border);border-radius:5px;overflow:hidden}
+.sg-cell{padding:8px 14px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);display:flex;align-items:center}
+.sg-cell:last-child{border-right:none}
+.sg-cell:nth-last-child(-n+3){border-bottom:none}
+.sg-label{background:var(--row);font-size:12px;font-weight:500;color:var(--muted)}
+.sg-header{background:var(--blue-mid);color:#fff;font-weight:600;font-size:12px;justify-content:center;padding:10px 14px}
+.sg-cell input{border:none;background:transparent;font-size:12.5px;color:var(--text);width:100%;outline:none}
+.sg-cell input:focus{background:var(--yellow);border-radius:3px;padding:2px 4px}
+
+/* Instruction box */
+.instr{background:var(--blue-light);border:1px solid #b5d0f0;border-radius:5px;padding:12px 16px;font-size:12px;color:var(--blue-dark);line-height:1.6;margin-bottom:16px}
+.instr a{color:var(--blue);text-decoration:underline}
+.warn{background:#fff3e0;border:1px solid #ffe0b2;border-radius:5px;padding:10px 16px;font-size:12px;color:#7a5000;font-style:italic;margin-bottom:16px}
+
+/* Task table */
+.task-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.task-table th{background:var(--blue-mid);color:#fff;padding:9px 12px;font-size:12px;font-weight:600;border:1px solid #1a5fa8;text-align:left}
+.task-table td{border:1px solid var(--border);padding:7px 10px;vertical-align:top;font-size:12.5px}
+.task-table tr:nth-child(even) td{background:var(--row)}
+.task-table td input,.task-table td textarea{border:none;background:transparent;font-size:12.5px;width:100%;outline:none}
+.task-table td textarea{resize:vertical;min-height:50px}
+.task-table td input:focus,.task-table td textarea:focus{background:var(--yellow);border-radius:3px;padding:2px 4px}
+.task-table .num-col{width:50px;text-align:center}
+.row-label{background:var(--row);font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+
+/* Risk table */
+.risk-table{width:100%;border-collapse:collapse;margin-bottom:10px}
+.risk-table th{background:var(--blue-mid);color:#fff;padding:8px 12px;font-size:12px;font-weight:600;border:1px solid #1a5fa8;text-align:left}
+.risk-table td{border:1px solid var(--border);padding:6px 10px;font-size:12.5px}
+.risk-table tr:nth-child(even) td{background:var(--row)}
+.risk-table td input,.risk-table td select{border:none;background:transparent;font-size:12.5px;width:100%;outline:none}
+.risk-table td input:focus{background:var(--yellow)}
+
+/* Reference tables */
+.ref-table{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:12px}
+.ref-table th{background:var(--blue-light);color:var(--blue-dark);padding:7px 12px;font-weight:600;border:1px solid #b5d0f0;text-align:left}
+.ref-table td{border:1px solid var(--border);padding:6px 12px}
+.ref-table tr:nth-child(even) td{background:var(--row)}
+
+/* Contact grid */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.contact-block{border:1px solid var(--border);border-radius:5px;overflow:hidden}
+.contact-block-header{background:var(--blue-mid);color:#fff;padding:9px 16px;font-size:12.5px;font-weight:600}
+.contact-block-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+
+/* Budget summary */
+.budget-summary{border:1px solid var(--border);border-radius:5px;overflow:hidden;margin-bottom:16px}
+.budget-row{display:grid;grid-template-columns:260px 1fr;border-bottom:1px solid var(--border)}
+.budget-row:last-child{border-bottom:none}
+.budget-label{background:var(--row);padding:10px 16px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.budget-value{padding:8px 14px}
+.budget-value input{border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-size:13px;width:220px;outline:none;background:var(--yellow)}
+.budget-value input:focus{border-color:var(--blue)}
+
+/* TRL table */
+.trl-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.trl-table th{background:var(--blue-mid);color:#fff;padding:9px 14px;font-size:12px;font-weight:600;border:1px solid #1a5fa8;text-align:left}
+.trl-table td{border:1px solid var(--border);padding:8px 12px;vertical-align:top}
+.trl-table tr:nth-child(even) td{background:var(--row)}
+.trl-table td textarea{border:none;background:transparent;font-size:12.5px;width:100%;min-height:60px;resize:vertical;outline:none}
+.trl-table td textarea:focus{background:var(--yellow);border-radius:3px}
+
+/* Milestone table */
+.ms-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.ms-table th{background:var(--blue-mid);color:#fff;padding:8px 12px;font-size:12px;font-weight:600;border:1px solid #1a5fa8;text-align:left}
+.ms-table td{border:1px solid var(--border);padding:6px 10px}
+.ms-table tr:nth-child(even) td{background:var(--row)}
+.ms-table td input{border:none;background:transparent;font-size:12.5px;width:100%;outline:none}
+.ms-table td input:focus{background:var(--yellow);border-radius:3px}
+.ms-table .ms-section{background:var(--blue-light);color:var(--blue-dark);font-weight:600;font-size:12px;padding:7px 12px;border:1px solid #b5d0f0}
+
+/* Page section tabs visibility */
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Note bar */
+.note-bar{background:#fff;border-bottom:1px solid var(--border);padding:8px 28px;font-size:12px;color:var(--muted)}
+.note-bar span{color:var(--blue-dark);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <span class="bc">BIRD Foundation &rsaquo; Proposal Template &rsaquo; New Proposal</span>
+  <div class="topbar-actions">
+    <button onclick="window.print()">Print / PDF</button>
+    <button class="btn-save" onclick="saveForm()">Save Draft</button>
+  </div>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+  <img id="bird-logo" style="height:70px;width:auto;flex-shrink:0" alt="BIRD Foundation" src="data:image/webp;base64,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">
+  <div style="width:1px;height:50px;background:var(--border);margin:0 16px;flex-shrink:0"></div>
+  <div>
+    <h1 style="font-size:18px;font-weight:700;color:var(--blue-dark);line-height:1.2">Proposal</h1>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">Israel-U.S. Binational Industrial Research and Development Foundation &nbsp;|&nbsp; V 01-2025</div>
+  </div>
+</div>
+
+<!-- Note bar -->
+<div class="note-bar">⚠️ <span>All information requested is mandatory.</span> &nbsp; Project Budget must match the sum of the companies' budgets as presented in the proposal.</div>
+
+<!-- Section Navigator -->
+<div class="section-nav">
+  <label>Section</label>
+  <div class="section-nav-wrap">
+    <select class="section-select" id="section-select" onchange="showTab(this.value)">
+      <option value="execsummary">C &nbsp;—&nbsp; Executive Summary</option>
+      <option value="innovation">D &nbsp;—&nbsp; The Innovation</option>
+      <option value="execution">E &nbsp;—&nbsp; Proposed Project Execution</option>
+      <option value="program">F &nbsp;—&nbsp; Program Plan (GANTT)</option>
+      <option value="market">G &nbsp;—&nbsp; The Market</option>
+      <option value="commercial">H &nbsp;—&nbsp; Commercialization</option>
+      <option value="economic">I &nbsp;—&nbsp; Economic &amp; Social Impact</option>
+      <option value="companies">J &nbsp;—&nbsp; The Companies &amp; Their Resources</option>
+      <option value="orgs">K &nbsp;—&nbsp; Organizations</option>
+      <option value="budget">L &nbsp;—&nbsp; Budget</option>
+      <option value="risk">M &nbsp;—&nbsp; Risk Analysis</option>
+      <option value="sundry">N &nbsp;—&nbsp; Sundry Information</option>
+    </select>
+  </div>
+  <button class="nav-arrow" id="btn-prev" onclick="navigateSection(-1)" title="Previous section">&#8592;</button>
+  <button class="nav-arrow" id="btn-next" onclick="navigateSection(1)" title="Next section">&#8594;</button>
+  <span class="section-counter" id="section-counter">1 / 12</span>
+</div>
+
+<div class="content">
+
+
+<div id="tab-execsummary" class="tab-content active">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">C</div> Executive Summary <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 5 pages)</span></div>
+    <div class="section-body">
+      <div class="instr">Please insert the updated Executive Summary of the Project and ensure that the information of the project title, project duration, and project budget is up to date. You are welcome to revise the Executive Summary with any new details, insights, or updates gathered during the proposal preparation period. <strong>(No need to include the signatures of authorized company officials again.)</strong></div>
+      <div class="field"><label>Executive Summary</label><textarea rows="18" placeholder="Insert your updated Executive Summary here..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== D: INNOVATION ====== -->
+<div id="tab-innovation" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">D</div> The Innovation <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 7 pages)</span></div>
+    <div class="section-body">
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px">This section expands the Innovation section described in the Executive Summary. Preferably address the following:</p>
+
+      <div class="field"><label>1. Current State and Limitations</label>
+        <div class="instr" style="margin-bottom:8px">Describe how things are currently done, the state-of-the-art technologies in the target market, and the limitations of these technologies. Highlight shortcomings as a prelude to presenting your innovation.</div>
+        <textarea rows="6" placeholder="Describe current state and limitations..."></textarea>
+      </div>
+
+      <div class="field"><label>2. Product Concept</label>
+        <div class="instr" style="margin-bottom:8px">Explain the product concept, supported by sketches, diagrams, and tables. Show how the innovation overcomes current limitations and provide validation results to demonstrate feasibility. Highlight its uniqueness and potential for market success.</div>
+        <textarea rows="6" placeholder="Describe the product concept..."></textarea>
+      </div>
+
+      <div class="field"><label>3. Patent Status</label>
+        <div class="instr" style="margin-bottom:8px">Detail the background patents, potential new patents, and landscape.</div>
+        <textarea rows="5" placeholder="Describe patent status and landscape..."></textarea>
+      </div>
+
+      <div class="field"><label>4. Regulatory and Technical Standards</label>
+        <div class="instr" style="margin-bottom:8px">Identify relevant standards and confirm if the product meets current and emerging requirements.</div>
+        <textarea rows="4" placeholder="Describe relevant regulatory and technical standards..."></textarea>
+      </div>
+
+      <div class="field"><label>5. Government Funding and Obligations</label>
+        <div class="instr" style="margin-bottom:8px">Indicate if the innovation received support from agencies like the Israel Innovation Authority, NIH, or others, and specify any obligations to such agencies.</div>
+        <textarea rows="4" placeholder="Describe any government funding and obligations..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== E: PROJECT EXECUTION ====== -->
+<div id="tab-execution" class="tab-content">
+
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">E.1</div> R&amp;D Program</div>
+    <div class="section-body">
+      <div class="instr">Please follow the instructions found in the Proposal Preparation Guidelines: <a href="https://www.birdf.com/wp-content/uploads/2024/10/Proposal-Preparation-Guidelines-1024.pdf" target="_blank">Proposal Preparation Guidelines PDF</a></div>
+      <div class="field"><label>R&amp;D Program Description</label><textarea rows="8" placeholder="Describe the R&D program..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">E.2</div> Project Execution Strategy — Detailed Task Description</div>
+    <div class="section-body">
+
+      <div id="tasks-container"></div>
+      <button onclick="addTask()" style="background:var(--blue);color:#fff;border:none;border-radius:4px;padding:8px 20px;font-size:13px;cursor:pointer;margin-bottom:16px">+ Add Task</button>
+
+      <!-- Milestones & Deliverables -->
+      <h3 style="font-size:13px;font-weight:600;color:var(--blue-dark);margin:20px 0 10px">Milestones and Deliverables Form</h3>
+      <table class="ms-table">
+        <thead>
+          <tr><th style="width:50px">#</th><th>Milestone Definition / Description and how it will be Measured</th><th style="width:150px">Date (MM/YY)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ms-section"><td colspan="3">Milestones</td></tr>
+          <tr><td class="num-col">1</td><td><input type="text" placeholder="Milestone description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr><td class="num-col">2</td><td><input type="text" placeholder="Milestone description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr><td class="num-col">3</td><td><input type="text" placeholder="Milestone description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr><td class="num-col">4</td><td><input type="text" placeholder="Milestone description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr><td class="num-col">5</td><td><input type="text" placeholder="Milestone description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr class="ms-section"><td colspan="3">Deliverables</td></tr>
+          <tr><td class="num-col">1</td><td><input type="text" placeholder="Deliverable description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr><td class="num-col">2</td><td><input type="text" placeholder="Deliverable description..."></td><td><input type="text" placeholder="MM/YY"></td></tr>
+          <tr><td class="num-col">3</td><td><input type="text" placeholder="Deliverable description..."></td><td><input type="text" placeholder="[end of project]"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">E.3</div> Analysis of the Project's TRL <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 2 pages)</span></div>
+    <div class="section-body">
+      <p style="font-size:12.5px;font-weight:600;color:var(--blue-dark);margin-bottom:8px">Prior to Project Inception</p>
+      <table class="trl-table" style="margin-bottom:20px">
+        <thead><tr><th style="width:40%">Identify Project's TRL prior to the Project Inception</th><th>Examples substantiating the project's TRL prior to Project Inception</th></tr></thead>
+        <tbody>
+          <tr><td><textarea placeholder="Provide current TRL (e.g. TRL 3)"></textarea></td><td><textarea placeholder="Free text explaining your choice..."></textarea></td></tr>
+          <tr><td></td><td><textarea placeholder="Example of achievement – Example 1"></textarea></td></tr>
+          <tr><td></td><td><textarea placeholder="Example of achievement – Example 2"></textarea></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12.5px;font-weight:600;color:var(--blue-dark);margin-bottom:8px">Expected TRL by Project Completion</p>
+      <table class="trl-table">
+        <thead><tr><th style="width:40%">Expected Project's TRL by the Project Completion</th><th>Examples substantiating the project's expected TRL by the Project's Completion</th></tr></thead>
+        <tbody>
+          <tr><td><textarea placeholder="Provide expected TRL (e.g. TRL 6)"></textarea></td><td><textarea placeholder="Free text explaining your prediction..."></textarea></td></tr>
+          <tr><td></td><td><textarea placeholder="Goal / Deliverable from E.2 – Example 1"></textarea></td></tr>
+          <tr><td></td><td><textarea placeholder="Goal / Deliverable from E.2 – Example 2"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ====== F: PROGRAM PLAN ====== -->
+<div id="tab-program" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">F</div> Program Plan – Graphical Form (GANTT) <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 2 pages)</span></div>
+    <div class="section-body">
+      <div class="instr">The Program Plan should consist of a chronological schedule of program activities defined as detailed tasks and presented in graphical form (GANTT chart).<br><br>
+        • Tasks in the GANTT chart should coincide with the assigned number, name, start date and finish date defined in Section E.2 and in the companies' budgets (Section L).<br>
+        • For each task, show graphically which company is responsible; both companies can share responsibility.<br>
+        • The GANTT should encompass the entire duration of the project.<br>
+        • Time axis resolution: not less than quarters, not more than months.
+      </div>
+      <div class="field"><label>GANTT Chart / Program Plan</label><textarea rows="6" placeholder="Describe or paste GANTT details here. You may upload the GANTT chart as a separate attachment via BIRD's upload system."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== G: MARKET ====== -->
+<div id="tab-market" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">G</div> The Market <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 3 pages)</span></div>
+    <div class="section-body">
+      <div class="field"><label>Market Analysis</label><textarea rows="14" placeholder="Describe the target market, market size, trends, competitive landscape, and target customer segments..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== H: COMMERCIALIZATION ====== -->
+<div id="tab-commercial" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">H</div> Commercialization – Plans and Prospects <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 3 pages)</span></div>
+    <div class="section-body">
+      <div class="field"><label>H.1 — Product Manufacturing, Marketing, Sales Activities and Resources</label><textarea rows="14" placeholder="Describe the commercialization strategy including manufacturing plans, marketing approach, sales channels, and required resources..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== I: ECONOMIC & SOCIAL ====== -->
+<div id="tab-economic" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">I</div> Economic and Social Impact and Cooperation <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 2 pages)</span></div>
+    <div class="section-body">
+      <div class="field"><label>I.1 — Economic Impact</label><textarea rows="6" placeholder="Describe the expected economic impact of the project..."></textarea></div>
+      <div class="field"><label>I.2 — Social Impact</label><textarea rows="6" placeholder="Describe the expected social impact of the project..."></textarea></div>
+      <div class="field"><label>I.3 — Cooperation between the Companies and Risk/Revenue/Profit Sharing</label><textarea rows="6" placeholder="Describe the cooperation model and how risks, revenues, and profits will be shared..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== J: COMPANIES ====== -->
+<div id="tab-companies" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">J</div> The Companies and Their Resources <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 2 pages)</span></div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field"><label>Israeli Company — Background &amp; Resources</label><textarea rows="10" placeholder="Describe the Israeli company's background, capabilities, key personnel, and resources relevant to the project..."></textarea></div>
+        <div class="field"><label>U.S. Company — Background &amp; Resources</label><textarea rows="10" placeholder="Describe the U.S. company's background, capabilities, key personnel, and resources relevant to the project..."></textarea></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== K: ORGANIZATIONS ====== -->
+<div id="tab-orgs" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">K</div> Organizations <span style="font-size:11px;font-weight:400;opacity:.75;margin-left:8px">(Up to 3 pages)</span></div>
+    <div class="section-body">
+      <div class="field"><label>Organizational Structure and Key Personnel</label><textarea rows="12" placeholder="Describe the organizational structure of the joint project team, key personnel, roles, and relevant experience..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== L: BUDGET ====== -->
+<div id="tab-budget" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">L</div> Budget</div>
+    <div class="section-body">
+      <div class="instr">Each company should upload its budget (Excel file) using BIRD's upload system: <a href="https://www.birdf.com/upload-system/" target="_blank">https://www.birdf.com/upload-system/</a></div>
+      <div class="warn">⚠️ Neither partner's portion in the combined budget can be less than 30% of the total.</div>
+
+      <div class="budget-summary">
+        <div class="budget-row">
+          <div class="budget-label">Israeli Partner Total Budget</div>
+          <div class="budget-value"><input type="text" placeholder="$ ___________"></div>
+        </div>
+        <div class="budget-row">
+          <div class="budget-label">U.S. Partner Total Budget</div>
+          <div class="budget-value"><input type="text" placeholder="$ ___________"></div>
+        </div>
+        <div class="budget-row" style="font-weight:600">
+          <div class="budget-label" style="font-weight:600;color:var(--blue-dark)">Total Project Budget</div>
+          <div class="budget-value"><input type="text" placeholder="$ ___________" id="total-budget"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== M: RISK ANALYSIS ====== -->
+<div id="tab-risk" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">M</div> Risk Analysis</div>
+    <div class="section-body">
+      <div class="warn">Do not change format (color &amp; font size) when filling out risk tables.</div>
+
+      <p style="font-size:13px;font-weight:600;color:var(--blue-dark);margin-bottom:8px">TABLE 1A — Risk Impact</p>
+      <table class="risk-table" style="margin-bottom:24px">
+        <thead>
+          <tr>
+            <th style="width:60px">Risk #</th>
+            <th>Name / Description</th>
+            <th style="width:100px">Ranking</th>
+            <th style="width:100px">Duration¹</th>
+            <th style="width:100px">Budget²</th>
+            <th style="width:140px">Commercialization Potential³</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="num-col">1</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option><option>Very Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td></tr>
+          <tr><td class="num-col">2</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option><option>Very Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td></tr>
+          <tr><td class="num-col">3</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option><option>Very Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td></tr>
+          <tr><td class="num-col">4</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option><option>Very Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td></tr>
+          <tr><td class="num-col">5</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option><option>Very Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td><td><select><option value="">—</option><option>High</option><option>Medium</option><option>Low</option></select></td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-size:13px;font-weight:600;color:var(--blue-dark);margin-bottom:8px">TABLE 1B — Risk Type</p>
+      <table class="risk-table" style="margin-bottom:24px">
+        <thead><tr><th style="width:60px">Risk #</th><th>Name / Description</th><th style="width:180px">Type* (T / M / E)</th></tr></thead>
+        <tbody>
+          <tr><td class="num-col">1</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>T – Technical</option><option>M – Project Management/Resources</option><option>E – External to the Project</option></select></td></tr>
+          <tr><td class="num-col">2</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>T – Technical</option><option>M – Project Management/Resources</option><option>E – External to the Project</option></select></td></tr>
+          <tr><td class="num-col">3</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>T – Technical</option><option>M – Project Management/Resources</option><option>E – External to the Project</option></select></td></tr>
+          <tr><td class="num-col">4</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>T – Technical</option><option>M – Project Management/Resources</option><option>E – External to the Project</option></select></td></tr>
+          <tr><td class="num-col">5</td><td><input type="text" placeholder="Risk description"></td><td><select><option value="">—</option><option>T – Technical</option><option>M – Project Management/Resources</option><option>E – External to the Project</option></select></td></tr>
+        </tbody>
+      </table>
+
+      <!-- Reference tables -->
+      <div class="grid-2" style="gap:16px">
+        <div>
+          <p style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Ranking — Probability</p>
+          <table class="ref-table"><thead><tr><th>Ranking</th><th>Probability of Risk Occurring</th></tr></thead><tbody>
+            <tr><td>High</td><td>Above 50%</td></tr><tr><td>Medium</td><td>30 – 49%</td></tr><tr><td>Low</td><td>10 – 29%</td></tr><tr><td>Very Low</td><td>1 – 10%</td></tr>
+          </tbody></table>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Impact — Duration¹</p>
+          <table class="ref-table"><thead><tr><th>Impact</th><th>Duration (project extension)</th></tr></thead><tbody>
+            <tr><td>High</td><td>Above 6 months</td></tr><tr><td>Medium</td><td>3 to 6 months</td></tr><tr><td>Low</td><td>Below 3 months</td></tr>
+          </tbody></table>
+          <p style="font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.4px">Impact — Budget²</p>
+          <table class="ref-table"><thead><tr><th>Impact</th><th>Budget increase</th></tr></thead><tbody>
+            <tr><td>High</td><td>Above 20% increase</td></tr><tr><td>Medium</td><td>10% to 20% increase</td></tr><tr><td>Low</td><td>Below 10% increase</td></tr>
+          </tbody></table>
+          <p style="font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.4px">Impact — Commercialization³</p>
+          <table class="ref-table"><thead><tr><th>Impact</th><th>Forecasted sales reduced by</th></tr></thead><tbody>
+            <tr><td>High</td><td>Above 50%</td></tr><tr><td>Medium</td><td>30% to 50%</td></tr><tr><td>Low</td><td>1% to 29%</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== N: SUNDRY ====== -->
+<div id="tab-sundry" class="tab-content">
+  <div class="section-card">
+    <div class="section-header"><div class="sec-num">N</div> Sundry Information — Mandatory</div>
+    <div class="section-body">
+      <div class="contact-grid">
+
+        <!-- Israeli Company -->
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:14px">🇮🇱 Israeli Company</p>
+          <div class="contact-block" style="margin-bottom:16px">
+            <div class="contact-block-header">Project Manager</div>
+            <div class="contact-block-body">
+              <div class="field"><label>Full Name &amp; Title</label><input type="text" placeholder="Name, Title"></div>
+              <div class="field"><label>Position in Company</label><input type="text" placeholder="Position"></div>
+              <div class="field"><label>Email Address</label><input type="email" placeholder="email@company.com"></div>
+              <div class="field"><label>Direct Number</label><input type="tel" placeholder="+972 ..."></div>
+              <div class="field"><label>Mobile Number</label><input type="tel" placeholder="+972 ..."></div>
+            </div>
+          </div>
+          <div class="contact-block">
+            <div class="contact-block-header">Fiscal Information Official</div>
+            <div class="contact-block-body">
+              <div class="field"><label>Full Name &amp; Title</label><input type="text" placeholder="Name, Title"></div>
+              <div class="field"><label>Position in Company</label><input type="text" placeholder="Position"></div>
+              <div class="field"><label>Email Address</label><input type="email" placeholder="email@company.com"></div>
+              <div class="field"><label>Direct Number</label><input type="tel" placeholder="+972 ..."></div>
+              <div class="field"><label>Mobile Number</label><input type="tel" placeholder="+972 ..."></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- US Company -->
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:14px">🇺🇸 U.S. Company</p>
+          <div class="contact-block" style="margin-bottom:16px">
+            <div class="contact-block-header">Project Manager</div>
+            <div class="contact-block-body">
+              <div class="field"><label>Full Name &amp; Title</label><input type="text" placeholder="Name, Title"></div>
+              <div class="field"><label>Position in Company</label><input type="text" placeholder="Position"></div>
+              <div class="field"><label>Email Address</label><input type="email" placeholder="email@company.com"></div>
+              <div class="field"><label>Direct Number</label><input type="tel" placeholder="+1 ..."></div>
+              <div class="field"><label>Mobile Number</label><input type="tel" placeholder="+1 ..."></div>
+            </div>
+          </div>
+          <div class="contact-block">
+            <div class="contact-block-header">Fiscal Information Official</div>
+            <div class="contact-block-body">
+              <div class="field"><label>Full Name &amp; Title</label><input type="text" placeholder="Name, Title"></div>
+              <div class="field"><label>Position in Company</label><input type="text" placeholder="Position"></div>
+              <div class="field"><label>Email Address</label><input type="email" placeholder="email@company.com"></div>
+              <div class="field"><label>Direct Number</label><input type="tel" placeholder="+1 ..."></div>
+              <div class="field"><label>Mobile Number</label><input type="tel" placeholder="+1 ..."></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .content -->
+
+<script>
+/* Section navigation */
+var sections=['execsummary','innovation','execution','program','market','commercial','economic','companies','orgs','budget','risk','sundry'];
+var currentIdx=0;
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  var el=document.getElementById('tab-'+id);
+  if(el)el.classList.add('active');
+  var sel=document.getElementById('section-select');
+  if(sel)sel.value=id;
+  currentIdx=sections.indexOf(id);
+  if(currentIdx===-1)currentIdx=0;
+  updateNavButtons();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function navigateSection(dir){
+  var next=currentIdx+dir;
+  if(next<0||next>=sections.length)return;
+  showTab(sections[next]);
+}
+function updateNavButtons(){
+  var prev=document.getElementById('btn-prev');
+  var nxt=document.getElementById('btn-next');
+  var ctr=document.getElementById('section-counter');
+  if(prev)prev.disabled=(currentIdx===0);
+  if(nxt)nxt.disabled=(currentIdx===sections.length-1);
+  if(ctr)ctr.textContent=(currentIdx+1)+' / '+sections.length;
+}
+window.addEventListener('load',function(){updateNavButtons();});
+
+/* Signature pads */
+(function(){
+  var pads={};
+  function initPad(id){
+    var canvas=document.getElementById(id);
+    if(!canvas||pads[id])return;
+    var ctx=canvas.getContext('2d');
+    ctx.strokeStyle='#1b4f8a';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+    var drawing=false,lx=0,ly=0;
+    function pos(e){var r=canvas.getBoundingClientRect();if(e.touches)return{x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top};return{x:e.clientX-r.left,y:e.clientY-r.top};}
+    function start(e){e.preventDefault();drawing=true;var p=pos(e);lx=p.x;ly=p.y;ctx.beginPath();ctx.arc(p.x,p.y,1,0,Math.PI*2);ctx.fillStyle='#1b4f8a';ctx.fill();canvas.classList.add('active');}
+    function move(e){e.preventDefault();if(!drawing)return;var p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;}
+    function end(){drawing=false;canvas.classList.remove('active');}
+    canvas.addEventListener('mousedown',start);canvas.addEventListener('mousemove',move);canvas.addEventListener('mouseup',end);canvas.addEventListener('mouseleave',end);
+    canvas.addEventListener('touchstart',start,{passive:false});canvas.addEventListener('touchmove',move,{passive:false});canvas.addEventListener('touchend',end);
+    pads[id]=ctx;
+  }
+  window.clearSig=function(id){var c=document.getElementById(id);if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);};
+  window.addEventListener('load',function(){['sig-cov-il','sig-cov-us'].forEach(initPad);});
+})();
+
+/* Dynamic tasks */
+var taskCount=0;
+function addTask(){
+  taskCount++;
+  var n=taskCount;
+  var container=document.getElementById('tasks-container');
+  var div=document.createElement('div');
+  div.className='section-card';
+  div.style.marginBottom='16px';
+  div.innerHTML=`
+    <div class="section-header" style="display:flex;justify-content:space-between;align-items:center">
+      <span style="display:flex;align-items:center;gap:10px"><div class="sec-num">${n}</div> Task #${n}</span>
+      <button onclick="this.closest('.section-card').remove()" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:4px;padding:3px 12px;font-size:11px;cursor:pointer">Remove</button>
+    </div>
+    <div class="section-body">
+      <table class="task-table">
+        <tbody>
+          <tr><td class="row-label" style="width:220px">1. Task #</td><td><input type="text" placeholder="Task number (same as in Excel Budget &amp; GANTT)"></td></tr>
+          <tr><td class="row-label">2. Task Name</td><td><input type="text" placeholder="Max 40 characters (same as in Excel Budget &amp; GANTT)"></td></tr>
+          <tr><td class="row-label">3. Company taking part</td><td>
+            <label style="margin-right:16px"><input type="checkbox"> IL</label>
+            <label style="margin-right:16px"><input type="checkbox"> US</label>
+            <label><input type="checkbox"> Both</label>
+          </td></tr>
+          <tr><td class="row-label">4. Task Duration (days)</td><td><input type="number" placeholder="Number of days"></td></tr>
+          <tr><td class="row-label">5. Start / End Date</td><td style="display:flex;gap:16px;align-items:center">
+            <span>Start: <input type="text" placeholder="DD/MM/YY" style="width:100px"></span>
+            <span>End: <input type="text" placeholder="DD/MM/YY" style="width:100px"></span>
+          </td></tr>
+          <tr><td class="row-label">6. Company Name</td><td style="display:flex;gap:16px">
+            <span>IL: <input type="text" placeholder="Israeli company name" style="width:200px"></span>
+            <span>US: <input type="text" placeholder="U.S. company name" style="width:200px"></span>
+          </td></tr>
+          <tr><td class="row-label">7. Task Budget (K$)</td><td style="display:flex;gap:16px">
+            <span>IL: <input type="text" placeholder="K$" style="width:100px"></span>
+            <span>US: <input type="text" placeholder="K$" style="width:100px"></span>
+            <span>Total: <input type="text" placeholder="K$" style="width:100px"></span>
+          </td></tr>
+          <tr><td class="row-label">8. Task Budget (% of total)</td><td style="display:flex;gap:16px">
+            <span>IL: <input type="text" placeholder="%" style="width:80px"></span>
+            <span>US: <input type="text" placeholder="%" style="width:80px"></span>
+            <span>Total: 100%</span>
+          </td></tr>
+          <tr><td class="row-label">9. Objective of Task</td><td><textarea rows="3" placeholder="Overall objective / goal (1-3 sentences)"></textarea></td></tr>
+          <tr><td class="row-label">10. Task Description</td><td><textarea rows="5" placeholder="Main task activities (no size restriction)"></textarea></td></tr>
+          <tr><td class="row-label">11. Milestone(s) to be reached</td><td><input type="text" placeholder="Milestone numbers from Milestones Form"></td></tr>
+          <tr><td class="row-label">12. Deliverable(s) to be provided</td><td><input type="text" placeholder="Deliverable numbers from Deliverables Form"></td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  container.appendChild(div);
+}
+addTask(); // Start with one task
+
+/* Save draft */
+function saveForm(){
+  var btn=document.querySelector('.btn-save');
+  btn.textContent='Saved ✓';btn.style.background='#0c7240';
+  setTimeout(function(){btn.textContent='Save Draft';btn.style.background='';},2000);
+}
+</script>
+</body>
+</html>
